@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomic Foundations of Matter — Flashcards</title>
+<style>
+  :root {
+    --ink: #EDEAE9;
+    --ink-dim: #B9C4BE;
+    --board: #14201A;
+    --board-raised: #1C2B24;
+    --tile: #223229;
+    --tile-edge: #35473C;
+    --bonding: #4FB8AE;
+    --bonding-soft: #234641;
+    --ions: #D68A3F;
+    --ions-soft: #402c17;
+    --laws: #E8C547;
+    --laws-soft: #423a17;
+    --mass: #9B86D9;
+    --mass-soft: #2c2740;
+    --focus-ring: #E8C547;
+    --radius: 14px;
+    font-size: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--board);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100%;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(237,234,233,0.05) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .symbol-font {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  .app {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: clamp(20px, 5vw, 48px) clamp(16px, 5vw, 24px) 60px;
+  }
+
+  header.masthead {
+    margin-bottom: clamp(20px, 4vw, 32px);
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.72rem;
+    color: var(--bonding);
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.3rem);
+    margin: 0 0 6px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--ink-dim);
+    font-size: 0.95rem;
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+  }
+  .legend span.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* View toggle */
+  .view-toggle {
+    display: inline-flex;
+    background: var(--board-raised);
+    border: 1px solid var(--tile-edge);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 22px;
+    gap: 4px;
+  }
+  .view-toggle button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .view-toggle button[aria-pressed="true"] {
+    background: var(--tile);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--tile-edge);
+  }
+
+  /* Progress */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .dot-track {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dot-track .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tile-edge);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .dot-track .dot.current {
+    background: var(--laws);
+    transform: scale(1.5);
+  }
+
+  /* Card */
+  .stage {
+    perspective: 1400px;
+    margin: 0 auto 22px;
+    max-width: 460px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    cursor: pointer;
+    outline-offset: 4px;
+  }
+  .card:focus-visible {
+    outline: 3px solid var(--focus-ring);
+  }
+
+  .card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  .card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--tile-edge);
+    padding: clamp(18px, 4vw, 28px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .face.front {
+    background: linear-gradient(160deg, var(--tile), var(--board-raised));
+  }
+  .face.back {
+    background: var(--board-raised);
+    transform: rotateY(180deg);
+    justify-content: center;
+  }
+
+  .tile-index {
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .tile-symbol {
+    font-size: clamp(3rem, 14vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: auto 0 6px;
+  }
+
+  .tile-term {
+    font-size: clamp(1rem, 3.6vw, 1.25rem);
+    font-weight: 600;
+  }
+
+  .tile-tag {
+    align-self: flex-start;
+    margin-top: 10px;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .back-term {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+  }
+  .back-def {
+    font-size: clamp(0.95rem, 3vw, 1.08rem);
+    line-height: 1.5;
+  }
+
+  .flip-hint {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--ink-dim);
+    margin-bottom: 22px;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--tile-edge);
+    background: var(--tile);
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--bonding); }
+  .btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  .btn.primary {
+    background: var(--bonding-soft);
+    border-color: var(--bonding);
+    color: var(--ink);
+  }
+
+  /* Grid view */
+  .grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .grid-tile {
+    appearance: none;
+    border: 1px solid var(--tile-edge);
+    background: var(--tile);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 92px;
+  }
+  .grid-tile:hover { border-color: var(--bonding); }
+  .grid-tile:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  .grid-tile .gsym {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .grid-tile .gterm {
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+    line-height: 1.25;
+  }
+  .grid-tile .gtag {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    align-self: flex-start;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-top: auto;
+  }
+
+  [hidden] { display: none !important; }
+
+  footer.note {
+    margin-top: 40px;
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner { transition: none; }
+    .dot-track .dot { transition: none; }
+  }
+
+  @media (max-width: 420px) {
+    .controls { gap: 8px; }
+    .btn { padding: 9px 14px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <p class="eyebrow">Grade 9 · Chemistry · Atomic Foundations of Matter</p>
+    <h1>Element Tiles: A Keyword Deck</h1>
+    <p class="subtitle">Fourteen keywords from the chapter, styled as periodic-table-like tiles. Flip a tile to reveal its definition — sharing electrons feels different from transferring them, and this deck colour-codes both.</p>
+    <div class="legend" aria-hidden="false">
+      <span><span class="dot" style="background:var(--bonding)"></span>Bonding &amp; Structure</span>
+      <span><span class="dot" style="background:var(--ions)"></span>Ions</span>
+      <span><span class="dot" style="background:var(--laws)"></span>Laws &amp; Theory</span>
+      <span><span class="dot" style="background:var(--mass)"></span>Mass Calculations</span>
+    </div>
+  </header>
+
+  <div class="view-toggle" role="tablist" aria-label="Choose view">
+    <button id="tabDeck" role="tab" aria-pressed="true" aria-selected="true">Deck</button>
+    <button id="tabGrid" role="tab" aria-pressed="false" aria-selected="false">Grid</button>
+  </div>
+
+  <!-- DECK VIEW -->
+  <section id="deckView">
+    <div class="progress-row">
+      <p class="progress-text" id="progressText">Card 1 of 14</p>
+      <div class="dot-track" id="dotTrack" aria-hidden="true"></div>
+    </div>
+
+    <div class="stage">
+      <div class="card" id="card" tabindex="0" role="button" aria-pressed="false" aria-label="Flashcard. Press Enter or Space to flip.">
+        <div class="card-inner" id="cardInner">
+          <div class="face front" id="faceFront">
+            <span class="tile-index" id="frontIndex">No. 01</span>
+            <span class="tile-symbol symbol-font" id="frontSymbol">An</span>
+            <span class="tile-term" id="frontTerm">Anion</span>
+            <span class="tile-tag" id="frontTag">Ions</span>
+          </div>
+          <div class="face back" id="faceBack">
+            <span class="back-term" id="backTerm">Anion</span>
+            <span class="back-def" id="backDef">Definition goes here.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="flip-hint">Click or tap the tile, or focus it and press Enter / Space, to flip.</p>
+
+    <div class="controls">
+      <button class="btn" id="btnPrev" aria-label="Previous card">&larr; Prev</button>
+      <button class="btn primary" id="btnFlip">Flip tile</button>
+      <button class="btn" id="btnShuffle">Shuffle</button>
+      <button class="btn" id="btnNext" aria-label="Next card">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- GRID VIEW -->
+  <section id="gridView" hidden>
+    <div class="grid-view" id="gridContainer" role="list" aria-label="All fourteen keyword tiles"></div>
+  </section>
+
+  <footer class="note">No data is stored between visits — this deck resets each time the page loads.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TERMS = [
+    { n: 1, term: "Anion", symbol: "An", cat: "ions",
+      def: "A negatively charged ion, formed when an atom gains one or more electrons. Example: Cl- in NaCl." },
+    { n: 2, term: "Cation", symbol: "Ca", cat: "ions",
+      def: "A positively charged ion, formed when an atom loses one or more electrons. Example: Na+ in NaCl." },
+    { n: 3, term: "Chemical bond", symbol: "Cb", cat: "bonding",
+      def: "The force that holds atoms together in a molecule or compound." },
+    { n: 4, term: "Covalent bond", symbol: "Cv", cat: "bonding",
+      def: "A chemical bond formed by the sharing of electron pairs between atoms, e.g., H\u2014H in H2." },
+    { n: 5, term: "Formula unit mass", symbol: "Fu", cat: "mass",
+      def: "The sum of the atomic masses of all atoms present in one formula unit of an ionic compound. Example: formula unit mass of Na2O = 62 u." },
+    { n: 6, term: "Ionic bond", symbol: "Io", cat: "bonding",
+      def: "A chemical bond formed by the electrostatic force of attraction between oppositely charged ions, e.g., Na+ and Cl- in NaCl." },
+    { n: 7, term: "Law of Conservation of Mass", symbol: "LCM", cat: "laws",
+      def: "Mass can neither be created nor destroyed in a chemical reaction. Proposed by Antoine Lavoisier." },
+    { n: 8, term: "Law of Constant Proportions", symbol: "LCP", cat: "laws",
+      def: "A compound always contains the same elements combined in a fixed ratio by mass, irrespective of its source. Also called the Law of Definite Proportions or Proust's Law." },
+    { n: 9, term: "Molecular mass", symbol: "Mm", cat: "mass",
+      def: "The sum of the atomic masses of all the atoms present in one molecule of a covalent compound. Example: molecular mass of H2O = 18 u." },
+    { n: 10, term: "Molecule", symbol: "Mo", cat: "bonding",
+      def: "An electrically neutral entity consisting of more than one atom that can exist independently and shows all the properties of that substance." },
+    { n: 11, term: "Octet", symbol: "Oc", cat: "bonding",
+      def: "A stable arrangement of eight electrons in the valence shell of an atom." },
+    { n: 12, term: "Polyatomic ion", symbol: "Pi", cat: "ions",
+      def: "An ion formed by the combination of atoms of two or more elements, e.g., SO4^2-, NO3^-." },
+    { n: 13, term: "Postulate", symbol: "Po", cat: "laws",
+      def: "A fundamental assumption accepted as true without formal proof, used to develop further ideas, as in Dalton's Atomic Theory." },
+    { n: 14, term: "Valency", symbol: "Va", cat: "bonding",
+      def: "The combining capacity of an element, represented by the number of electrons it needs to lose, gain or share to attain a stable electronic configuration." }
+  ];
+
+  var CAT_LABEL = { bonding: "Bonding & Structure", ions: "Ions", laws: "Laws & Theory", mass: "Mass Calculations" };
+  var CAT_VAR = { bonding: "--bonding", ions: "--ions", laws: "--laws", mass: "--mass" };
+  var CAT_SOFT = { bonding: "--bonding-soft", ions: "--ions-soft", laws: "--laws-soft", mass: "--mass-soft" };
+
+  var order = TERMS.map(function (t, i) { return i; });
+  var current = 0;
+  var flipped = false;
+
+  var card = document.getElementById("card");
+  var cardInner = document.getElementById("cardInner");
+  var frontIndex = document.getElementById("frontIndex");
+  var frontSymbol = document.getElementById("frontSymbol");
+  var frontTerm = document.getElementById("frontTerm");
+  var frontTag = document.getElementById("frontTag");
+  var backTerm = document.getElementById("backTerm");
+  var backDef = document.getElementById("backDef");
+  var progressText = document.getElementById("progressText");
+  var dotTrack = document.getElementById("dotTrack");
+  var gridContainer = document.getElementById("gridContainer");
+
+  function styleTag(el, cat) {
+    el.style.background = "var(" + CAT_SOFT[cat] + ")";
+    el.style.color = "var(" + CAT_VAR[cat] + ")";
+    el.textContent = CAT_LABEL[cat];
+  }
+
+  function renderDots() {
+    dotTrack.innerHTML = "";
+    order.forEach(function (_, i) {
+      var d = document.createElement("span");
+      d.className = "dot" + (i === current ? " current" : "");
+      dotTrack.appendChild(d);
+    });
+  }
+
+  function renderCard() {
+    var t = TERMS[order[current]];
+    frontIndex.textContent = "No. " + String(t.n).padStart(2, "0");
+    frontSymbol.textContent = t.symbol;
+    frontTerm.textContent = t.term;
+    styleTag(frontTag, t.cat);
+    backTerm.textContent = t.term;
+    backDef.textContent = t.def;
+    progressText.textContent = "Card " + (current + 1) + " of " + order.length;
+    renderDots();
+    setFlipped(false);
+  }
+
+  function setFlipped(state) {
+    flipped = state;
+    card.classList.toggle("flipped", flipped);
+    card.setAttribute("aria-pressed", flipped ? "true" : "false");
+    card.setAttribute("aria-label", (flipped ? "Showing definition. " : "Showing term. ") + "Press Enter or Space to flip.");
+  }
+
+  function goTo(i) {
+    current = ((i % order.length) + order.length) % order.length;
+    renderCard();
+  }
+
+  function shuffle() {
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    current = 0;
+    renderCard();
+  }
+
+  card.addEventListener("click", function () { setFlipped(!flipped); });
+  card.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      setFlipped(!flipped);
+    } else if (e.key === "ArrowRight") {
+      goTo(current + 1);
+    } else if (e.key === "ArrowLeft") {
+      goTo(current - 1);
+    }
+  });
+
+  document.getElementById("btnPrev").addEventListener("click", function () { goTo(current - 1); });
+  document.getElementById("btnNext").addEventListener("click", function () { goTo(current + 1); });
+  document.getElementById("btnFlip").addEventListener("click", function () { setFlipped(!flipped); card.focus(); });
+  document.getElementById("btnShuffle").addEventListener("click", shuffle);
+
+  // Grid view
+  function buildGrid() {
+    gridContainer.innerHTML = "";
+    TERMS.forEach(function (t, idx) {
+      var b = document.createElement("button");
+      b.className = "grid-tile";
+      b.setAttribute("role", "listitem");
+      b.setAttribute("aria-label", "Open " + t.term + " in deck view");
+      var sym = document.createElement("span");
+      sym.className = "gsym symbol-font";
+      sym.style.color = "var(" + CAT_VAR[t.cat] + ")";
+      sym.textContent = t.symbol;
+      var term = document.createElement("span");
+      term.className = "gterm";
+      term.textContent = t.term;
+      var tag = document.createElement("span");
+      tag.className = "gtag";
+      tag.style.background = "var(" + CAT_SOFT[t.cat] + ")";
+      tag.style.color = "var(" + CAT_VAR[t.cat] + ")";
+      tag.textContent = CAT_LABEL[t.cat];
+      b.appendChild(sym);
+      b.appendChild(term);
+      b.appendChild(tag);
+      b.addEventListener("click", function () {
+        var pos = order.indexOf(idx);
+        if (pos === -1) { order.push(idx); pos = order.length - 1; }
+        current = pos;
+        renderCard();
+        switchView("deck");
+      });
+      gridContainer.appendChild(b);
+    });
+  }
+
+  // View switching
+  var tabDeck = document.getElementById("tabDeck");
+  var tabGrid = document.getElementById("tabGrid");
+  var deckView = document.getElementById("deckView");
+  var gridView = document.getElementById("gridView");
+
+  function switchView(which) {
+    var isDeck = which === "deck";
+    deckView.hidden = !isDeck;
+    gridView.hidden = isDeck;
+    tabDeck.setAttribute("aria-pressed", isDeck ? "true" : "false");
+    tabDeck.setAttribute("aria-selected", isDeck ? "true" : "false");
+    tabGrid.setAttribute("aria-pressed", isDeck ? "false" : "true");
+    tabGrid.setAttribute("aria-selected", isDeck ? "false" : "true");
+  }
+  tabDeck.addEventListener("click", function () { switchView("deck"); });
+  tabGrid.addEventListener("click", function () { switchView("grid"); });
+
+  buildGrid();
+  renderCard();
+})();
+</script>
+</body>
+</html>
